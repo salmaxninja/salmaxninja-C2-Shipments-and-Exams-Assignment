@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Globalization;
 
 // Task 01
 string reference;
@@ -91,3 +92,28 @@ while (true)
     if (category != "") break;
     Console.WriteLine("Unknown category.");
 }
+
+// Task 04
+string originZoneId = origin == "Berlin" ? "Europe/Berlin"
+    : origin == "Cairo" ? "Africa/Cairo"
+    : "Asia/Dubai";
+TimeZoneInfo originZone = TimeZoneInfo.FindSystemTimeZoneById(originZoneId);
+
+DateTime registered;
+while (true)
+{
+    Console.Write("Registration date (yyyy-MM-dd): ");
+    string date = (Console.ReadLine() ?? "").Trim();
+    Console.Write("Registration time (HH:mm): ");
+    string time = (Console.ReadLine() ?? "").Trim();
+    if (!DateTime.TryParseExact(date + " " + time, "yyyy-MM-dd HH:mm",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out registered))
+        Console.WriteLine("Invalid date or time.");
+    else if (originZone.IsInvalidTime(registered))
+        Console.WriteLine("This time does not exist. Enter another time.");
+    else if (originZone.IsAmbiguousTime(registered))
+        Console.WriteLine("This time happens twice. Enter another time.");
+    else break;
+}
+
+DateTime registeredUtc = TimeZoneInfo.ConvertTimeToUtc(registered, originZone);
