@@ -144,3 +144,18 @@ string destinationZoneId = destination == "Berlin" ? "Europe/Berlin"
 TimeZoneInfo destinationZone = TimeZoneInfo.FindSystemTimeZoneById(destinationZoneId);
 DateTime dispatchUtc = TimeZoneInfo.ConvertTimeToUtc(dispatch, originZone);
 DateTime dispatchAtDestination = TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationZone);
+
+// Task 06
+int deliveryDays = category == "Express" ? 1 : category == "Standard" ? 3 : 5;
+TimeSpan closing = TimeSpan.FromHours(destination == "Berlin" ? 17 : destination == "Cairo" ? 16 : 18);
+
+DateTime deadline = dispatchAtDestination.Date;
+int counted = 0;
+while (counted < deliveryDays)
+{
+    deadline = deadline.AddDays(1);
+    if (IsWorkingDay(destination, deadline))
+        counted++;
+}
+deadline += closing;
+DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(deadline, destinationZone);
