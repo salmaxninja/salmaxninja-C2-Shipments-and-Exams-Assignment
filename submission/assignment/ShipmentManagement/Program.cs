@@ -17,3 +17,29 @@ while (true)
     if (valid) break;
     Console.WriteLine("Invalid reference. Use SH- and 4 digits.");
 }
+
+// Task 02
+string customer;
+while (true)
+{
+    Console.Write("Customer name: ");
+    string input = (Console.ReadLine() ?? "").Trim().ToLower();
+    StringBuilder name = new StringBuilder();
+    bool valid = input.Length > 0;
+    foreach (char c in input)
+    {
+        if (c == ' ')
+        {
+            if (name.Length > 0 && name[name.Length - 1] != ' ') name.Append(' ');
+        }
+        else if (char.IsLetter(c))
+        {
+            bool first = name.Length == 0 || name[name.Length - 1] == ' ';
+            name.Append(first ? char.ToUpper(c) : c);
+        }
+        else valid = false;
+    }
+    customer = name.ToString();
+    if (valid) break;
+    Console.WriteLine("Invalid name. Use letters and spaces only.");
+}
