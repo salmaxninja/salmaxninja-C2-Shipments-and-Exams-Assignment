@@ -116,4 +116,31 @@ while (true)
     else break;
 }
 
-DateTime registeredUtc = TimeZoneInfo.ConvertTimeToUtc(registered, originZone);
+// Task 05
+bool IsWorkingDay(string city, DateTime day)
+{
+    DayOfWeek d = day.DayOfWeek;
+    if (city == "Berlin") return d != DayOfWeek.Saturday && d != DayOfWeek.Sunday;
+    if (city == "Cairo") return d != DayOfWeek.Friday && d != DayOfWeek.Saturday;
+    return d != DayOfWeek.Sunday;
+}
+TimeSpan opening = TimeSpan.FromHours(origin == "Cairo" ? 9 : 8);
+TimeSpan cutoff = TimeSpan.FromHours(origin == "Berlin" ? 15 : origin == "Cairo" ? 14 : 16);
+DateTime dispatch;
+if (IsWorkingDay(origin, registered) && registered.TimeOfDay < opening)
+    dispatch = registered.Date + opening;
+else if (IsWorkingDay(origin, registered) && registered.TimeOfDay <= cutoff)
+    dispatch = registered;
+else
+{
+    DateTime next = registered.Date.AddDays(1);
+    while (!IsWorkingDay(origin, next))
+        next = next.AddDays(1);
+    dispatch = next + opening;
+}
+string destinationZoneId = destination == "Berlin" ? "Europe/Berlin"
+    : destination == "Cairo" ? "Africa/Cairo"
+    : "Asia/Dubai";
+TimeZoneInfo destinationZone = TimeZoneInfo.FindSystemTimeZoneById(destinationZoneId);
+DateTime dispatchUtc = TimeZoneInfo.ConvertTimeToUtc(dispatch, originZone);
+DateTime dispatchAtDestination = TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationZone);
