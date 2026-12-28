@@ -159,3 +159,52 @@ while (counted < deliveryDays)
 }
 deadline += closing;
 DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(deadline, destinationZone);
+
+// Task 07
+DateTime now = new DateTime(2026, 12, 24, 15, 0, 0, DateTimeKind.Utc);
+bool isDelivered = false;
+DateTime delivered = default;
+DateTime deliveredUtc = default;
+while (true)
+{
+    Console.Write("Delivered? (Y/N): ");
+    string answer = (Console.ReadLine() ?? "").Trim().ToUpper();
+    if (answer == "N") break;
+    if (answer != "Y") continue;
+    if (dispatchUtc > now)
+    {
+        Console.WriteLine("Delivery time is not possible.");
+        continue;
+    }
+    while (!isDelivered)
+    {
+        Console.Write("Actual delivery (yyyy-MM-dd HH:mm): ");
+        string input = (Console.ReadLine() ?? "").Trim();
+        if (!DateTime.TryParseExact(input, "yyyy-MM-dd HH:mm",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out delivered))
+            Console.WriteLine("Invalid date or time.");
+        else if (destinationZone.IsInvalidTime(delivered))
+            Console.WriteLine("This time does not exist. Enter another time.");
+        else if (destinationZone.IsAmbiguousTime(delivered))
+            Console.WriteLine("This time happens twice. Enter another time.");
+        else
+        {
+            deliveredUtc = TimeZoneInfo.ConvertTimeToUtc(delivered, destinationZone);
+            if (deliveredUtc < dispatchUtc || deliveredUtc > now)
+                Console.WriteLine("Delivery time is not possible.");
+            else
+                isDelivered = true;
+        }
+    }
+    break;
+}
+string status;
+if (isDelivered)
+    status = deliveredUtc <= deadlineUtc ? "Delivered on Time" : "Delivered Late";
+else if (dispatchUtc > now)
+    status = "Scheduled";
+else
+    status = now <= deadlineUtc ? "In Transit" : "Overdue";
+
+TimeSpan trip = isDelivered ? deliveredUtc - dispatchUtc : TimeSpan.Zero;
+
