@@ -208,3 +208,32 @@ else
 
 TimeSpan trip = isDelivered ? deliveredUtc - dispatchUtc : TimeSpan.Zero;
 
+// Task 08
+string Plural(int value, string unit) => value == 1 ? $"{value} {unit}" : $"{value} {unit}s";
+string Line(string label, string value) => $"{label.PadRight(16)} : {value}";
+const string format = "yyyy-MM-dd HH:mm";
+string bar = new string('=', 40);
+StringBuilder report = new StringBuilder();
+report.AppendLine(bar);
+report.AppendLine(" SHIPMENT REPORT");
+report.AppendLine(bar);
+report.AppendLine(Line("Reference", reference));
+report.AppendLine(Line("Customer", customer));
+report.AppendLine(Line("Route", $"{origin} to {destination}"));
+report.AppendLine(Line("Category", category));
+report.AppendLine(Line("Registered", $"{registered.ToString(format)} ({origin})"));
+report.AppendLine(Line("Dispatch", $"{dispatch.ToString(format)} ({origin})"));
+report.AppendLine(Line("Dispatch UTC", $"{dispatchUtc.ToString(format)} UTC"));
+report.AppendLine(Line("Destination Time", $"{dispatchAtDestination.ToString(format)} ({destination})"));
+report.AppendLine(Line("Deadline", $"{deadline.ToString(format)} ({destination})"));
+report.AppendLine(Line("Delivered", isDelivered
+    ? $"{delivered.ToString(format)} ({destination})"
+    : "not delivered yet"));
+
+if (isDelivered)
+    report.AppendLine(Line("Trip Time",
+        $"{Plural(trip.Days, "day")}, {Plural(trip.Hours, "hour")}, {Plural(trip.Minutes, "minute")}"));
+
+report.AppendLine(Line("Status", status));
+report.AppendLine(bar);
+Console.WriteLine(report.ToString());
