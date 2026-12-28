@@ -1,7 +1,15 @@
 ﻿using System;
 using System.Text;
 using System.Globalization;
+string Plural(int value, string unit) => value == 1 ? $"{value} {unit}" : $"{value} {unit}s";
 
+StringBuilder list = new StringBuilder();
+int count = 0, scheduled = 0, inTransit = 0, overdue = 0, onTime = 0, late = 0;
+TimeSpan totalTrip = TimeSpan.Zero;
+bool again = true;
+
+while (again)
+{
 // Task 01
 string reference;
 while (true)
@@ -209,7 +217,6 @@ else
 TimeSpan trip = isDelivered ? deliveredUtc - dispatchUtc : TimeSpan.Zero;
 
 // Task 08
-string Plural(int value, string unit) => value == 1 ? $"{value} {unit}" : $"{value} {unit}s";
 string Line(string label, string value) => $"{label.PadRight(16)} : {value}";
 const string format = "yyyy-MM-dd HH:mm";
 string bar = new string('=', 40);
@@ -237,3 +244,42 @@ if (isDelivered)
 report.AppendLine(Line("Status", status));
 report.AppendLine(bar);
 Console.WriteLine(report.ToString());
+
+// Task 09
+count++;
+list.AppendLine($"{count}. {reference} | {customer} | {origin} to {destination} | {status}");
+
+if (status == "Scheduled") scheduled++;
+else if (status == "In Transit") inTransit++;
+else if (status == "Overdue") overdue++;
+else if (status == "Delivered on Time") onTime++;
+else late++;
+
+totalTrip += trip;
+
+while (true)
+{
+    Console.Write("Process another shipment? (Y/N): ");
+    string more = (Console.ReadLine() ?? "").Trim().ToUpper();
+    if (more == "Y") break;
+    if (more == "N") { again = false; break; }
+}
+}
+
+list.Insert(0, $"SHIPMENTS TODAY: {count}{Environment.NewLine}");
+
+string average = "N/A";
+if (onTime + late > 0)
+{
+    TimeSpan a = TimeSpan.FromTicks(totalTrip.Ticks / (onTime + late));
+    average = $"{Plural(a.Days, "day")}, {Plural(a.Hours, "hour")}, {Plural(a.Minutes, "minute")}";
+}
+
+list.AppendLine($"{"Scheduled",-17} : {scheduled}");
+list.AppendLine($"{"In Transit",-17} : {inTransit}");
+list.AppendLine($"{"Overdue",-17} : {overdue}");
+list.AppendLine($"{"Delivered on Time",-17} : {onTime}");
+list.AppendLine($"{"Delivered Late",-17} : {late}");
+list.AppendLine($"{"Average trip time",-17} : {average}");
+
+Console.WriteLine(list.ToString());
