@@ -43,3 +43,51 @@ while (true)
     if (valid) break;
     Console.WriteLine("Invalid name. Use letters and spaces only.");
 }
+
+// Task 03
+string origin;
+while (true)
+{
+    Console.Write("Origin: ");
+    origin = (Console.ReadLine() ?? "").Trim().ToLower() switch
+    {
+        "berlin" => "Berlin",
+        "cairo" => "Cairo",
+        "dubai" => "Dubai",
+        _ => ""
+    };
+
+    if (origin != "") break;
+    Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+}
+string destination;
+while (true)
+{
+    Console.Write("Destination: ");
+    destination = (Console.ReadLine() ?? "").Trim().ToLower() switch
+    {
+        "berlin" => "Berlin",
+        "cairo" => "Cairo",
+        "dubai" => "Dubai",
+        _ => ""
+    };
+    if (destination == "")
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+    else if (destination == origin)
+        Console.WriteLine("Destination must be different from origin.");
+    else break;
+}
+string category;
+while (true)
+{
+    Console.Write("Category (Express / Standard / Heavy Cargo): ");
+    category = (Console.ReadLine() ?? "").Trim().ToLower() switch
+    {
+        "express" => "Express",
+        "standard" => "Standard",
+        "heavy cargo" => "Heavy Cargo",
+        _ => ""
+    };
+    if (category != "") break;
+    Console.WriteLine("Unknown category.");
+}
