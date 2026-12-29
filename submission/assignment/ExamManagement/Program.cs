@@ -1,1 +1,52 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using System;
+using System.Text;
+using System.Globalization;
+
+// Task 10
+const string format = "yyyy-MM-dd HH:mm";
+TimeZoneInfo germany = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+string title;
+while (true)
+{
+    Console.Write("Exam title: ");
+    title = (Console.ReadLine() ?? "").Trim();
+    if (title != "") break;
+    Console.WriteLine("Title cannot be empty.");
+}
+DateTime start;
+while (true)
+{
+    Console.Write("Exam date in Germany (yyyy-MM-dd): ");
+    string date = (Console.ReadLine() ?? "").Trim();
+    Console.Write("Exam time in Germany (HH:mm): ");
+    string time = (Console.ReadLine() ?? "").Trim();
+
+    if (!DateTime.TryParseExact(date + " " + time, format,
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out start))
+        Console.WriteLine("Invalid date or time.");
+    else if (germany.IsInvalidTime(start))
+        Console.WriteLine("This time does not exist. Enter another time.");
+    else if (germany.IsAmbiguousTime(start))
+        Console.WriteLine("This time happens twice. Enter another time.");
+    else break;
+}
+int duration;
+while (true)
+{
+    Console.Write("Duration in minutes (1-480): ");
+    if (int.TryParse((Console.ReadLine() ?? "").Trim(), out duration)
+        && duration >= 1 && duration <= 480) break;
+    Console.WriteLine("Invalid duration.");
+}
+
+DateTime startUtc = TimeZoneInfo.ConvertTimeToUtc(start, germany);
+DateTime endUtc = startUtc.AddMinutes(duration);
+DateTime loginOpens = startUtc.AddMinutes(-30);
+DateTime loginCloses = startUtc.AddMinutes(15);
+DateTime end = TimeZoneInfo.ConvertTimeFromUtc(endUtc, germany);
+
+Console.WriteLine($"{"Exam",-12} : {title}");
+Console.WriteLine($"{"Germany",-12} : {start.ToString(format)} to {end.ToString(format)}");
+Console.WriteLine($"{"UTC",-12} : {startUtc.ToString(format)} to {endUtc.ToString(format)}");
+Console.WriteLine($"{"Login opens",-12} : {loginOpens.ToString(format)} UTC");
+Console.WriteLine($"{"Login closes",-12} : {loginCloses.ToString(format)} UTC");
