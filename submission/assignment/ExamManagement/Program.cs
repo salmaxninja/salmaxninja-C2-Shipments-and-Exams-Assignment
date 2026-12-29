@@ -151,3 +151,45 @@ else
 Console.WriteLine(decision);
 if (accepted)
     Console.WriteLine($"Available exam time: {(int)(endUtc - candidateStartUtc).TotalMinutes} minutes");
+
+// Task 14
+DateTime submission = default;
+DateTime submissionUtc = default;
+string answers = "";
+bool validSubmission = false;
+if (accepted)
+{
+    while (true)
+    {
+        Console.Write("Local submission time (yyyy-MM-dd HH:mm): ");
+        string input = (Console.ReadLine() ?? "").Trim();
+        if (!DateTime.TryParseExact(input, format,
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out submission))
+            Console.WriteLine("Invalid date or time.");
+        else if (zone.IsInvalidTime(submission))
+            Console.WriteLine("This time does not exist. Enter another time.");
+        else if (zone.IsAmbiguousTime(submission))
+            Console.WriteLine("This time happens twice. Enter another time.");
+        else break;
+    }
+    submissionUtc = TimeZoneInfo.ConvertTimeToUtc(submission, zone);
+    if (submissionUtc < candidateStartUtc || submissionUtc > endUtc)
+        Console.WriteLine("Submission rejected: outside the allowed time");
+    else
+    {
+        validSubmission = true;
+        while (true)
+        {
+            Console.Write("Answers (A-D, - for blank): ");
+            answers = (Console.ReadLine() ?? "").Replace(" ", "").Trim().ToUpper();
+            bool valid = answers.Length == key.Length;
+            foreach (char c in answers)
+            {
+                if ((c < 'A' || c > 'D') && c != '-')
+                    valid = false;
+            }
+            if (valid) break;
+            Console.WriteLine("Invalid answers. Use A to D, or - for a blank.");
+        }
+    }
+}
