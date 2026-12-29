@@ -193,3 +193,31 @@ if (accepted)
         }
     }
 }
+
+// Task 15
+StringBuilder marking = new StringBuilder();
+int correct = 0;
+double score = 0;
+string grade = "";
+if (validSubmission)
+{
+    for (int i = 0; i < key.Length; i++)
+    {
+        if (answers[i] == '-')
+            marking.Append('-');
+        else if (answers[i] == key[i])
+        {
+            marking.Append('+');
+            correct++;
+        }
+        else
+            marking.Append('x');
+    }
+    score = correct * 100.0 / key.Length;
+    grade = score >= 90 ? "Excellent"
+        : score >= 80 ? "Very Good"
+        : score >= 70 ? "Good"
+        : score >= 60 ? "Pass"
+        : "Fail";
+}
+
