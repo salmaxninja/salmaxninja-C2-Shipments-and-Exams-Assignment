@@ -113,3 +113,41 @@ DateTimeOffset localStart = TimeZoneInfo.ConvertTime(new DateTimeOffset(startUtc
 DateTimeOffset localEnd = TimeZoneInfo.ConvertTime(new DateTimeOffset(endUtc, TimeSpan.Zero), zone);
 Console.WriteLine($"Local exam start: {localStart.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}");
 Console.WriteLine($"Local exam end  : {localEnd.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}");
+
+// Task 13
+DateTime login;
+while (true)
+{
+    Console.Write("Local login time (yyyy-MM-dd HH:mm): ");
+    string input = (Console.ReadLine() ?? "").Trim();
+
+    if (!DateTime.TryParseExact(input, format,
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out login))
+        Console.WriteLine("Invalid date or time.");
+    else if (zone.IsInvalidTime(login))
+        Console.WriteLine("This time does not exist. Enter another time.");
+    else if (zone.IsAmbiguousTime(login))
+        Console.WriteLine("This time happens twice. Enter another time.");
+    else break;
+}
+DateTime loginUtc = TimeZoneInfo.ConvertTimeToUtc(login, zone);
+DateTime candidateStartUtc = loginUtc < startUtc ? startUtc : loginUtc;
+bool accepted = false;
+string decision;
+if (loginUtc < loginOpens)
+    decision = "Rejected: too early";
+else if (loginUtc > loginCloses || loginUtc > endUtc)
+    decision = "Rejected: too late";
+else
+{
+    accepted = true;
+    if (loginUtc < startUtc)
+        decision = $"Accepted, wait {(int)(startUtc - loginUtc).TotalMinutes} minutes";
+    else if (loginUtc == startUtc)
+        decision = "Accepted on time";
+    else
+        decision = $"Accepted late by {(int)(loginUtc - startUtc).TotalMinutes} minutes";
+}
+Console.WriteLine(decision);
+if (accepted)
+    Console.WriteLine($"Available exam time: {(int)(endUtc - candidateStartUtc).TotalMinutes} minutes");
