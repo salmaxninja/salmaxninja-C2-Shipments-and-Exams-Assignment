@@ -66,6 +66,14 @@ while (true)
     if (valid) break;
     Console.WriteLine("Invalid answer key. Use the letters A to D only.");
 }
+StringBuilder list = new StringBuilder();
+int certificateCounter = 0;
+int count = 0, acceptedCount = 0, rejectedCount = 0, passed = 0, failed = 0, invalidCount = 0;
+double totalScore = 0, highest = 0;
+bool again = true;
+
+while (again)
+{
 
 // Task 12
 string candidate;
@@ -246,7 +254,6 @@ if (validSubmission)
 }
 
 // Task 17
-int certificateCounter = 0;
 if (validSubmission && score >= 60)
 {
     certificateCounter++;
@@ -265,3 +272,51 @@ if (validSubmission && score >= 60)
     certificate.Replace("{EXPIRY}", issued.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     Console.WriteLine(certificate.ToString());
 }
+
+// Task 18
+count++;
+string outcome;
+if (!accepted)
+{
+    rejectedCount++;
+    outcome = decision;
+}
+else
+{
+    acceptedCount++;
+    if (!validSubmission)
+    {
+        invalidCount++;
+        outcome = "Invalid submission";
+    }
+    else
+    {
+        if (score >= 60) passed++;
+        else failed++;
+        totalScore += score;
+        if (score > highest) highest = score;
+        outcome = $"{grade} {score.ToString("F2", CultureInfo.InvariantCulture)}%";
+    }
+}
+
+list.AppendLine($"{count}. {candidate} | {location} | {outcome}");
+while (true)
+{
+    Console.Write("Process another candidate? (Y/N): ");
+    string more = (Console.ReadLine() ?? "").Trim().ToUpper();
+    if (more == "Y") break;
+    if (more == "N") { again = false; break; }
+}
+}
+list.Insert(0, $"CANDIDATES TODAY: {count}{Environment.NewLine}");
+int scored = passed + failed;
+string averageText = scored > 0 ? (totalScore / scored).ToString("F2", CultureInfo.InvariantCulture) + "%" : "N/A";
+string highestText = scored > 0 ? highest.ToString("F2", CultureInfo.InvariantCulture) + "%" : "N/A";
+list.AppendLine($"{"Accepted",-18} : {acceptedCount}");
+list.AppendLine($"{"Rejected",-18} : {rejectedCount}");
+list.AppendLine($"{"Passed",-18} : {passed}");
+list.AppendLine($"{"Failed",-18} : {failed}");
+list.AppendLine($"{"Invalid submission",-18} : {invalidCount}");
+list.AppendLine($"{"Average score",-18} : {averageText}");
+list.AppendLine($"{"Highest score",-18} : {highestText}");
+Console.WriteLine(list.ToString());
