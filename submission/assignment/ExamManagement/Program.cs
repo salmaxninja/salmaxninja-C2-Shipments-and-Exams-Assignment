@@ -221,3 +221,26 @@ if (validSubmission)
         : "Fail";
 }
 
+// Task 16
+if (validSubmission)
+{
+    string Line(string label, string value) => $"{label.PadRight(12)} : {value}";
+    string bar = new string('=', 40);
+    string scoreText = score.ToString("F2", CultureInfo.InvariantCulture);
+    StringBuilder result = new StringBuilder();
+    result.AppendLine(bar);
+    result.AppendLine(" EXAM RESULT");
+    result.AppendLine(bar);
+    result.AppendLine(Line("Candidate", candidate));
+    result.AppendLine(Line("Exam", title));
+    result.AppendLine(Line("Location", location));
+    result.AppendLine(Line("Used time", $"{(int)(submissionUtc - candidateStartUtc).TotalMinutes} minutes"));
+    result.AppendLine(Line("Answer key", key));
+    result.AppendLine(Line("Your answers", answers));
+    result.AppendLine(Line("Marking", marking.ToString()));
+    result.AppendLine(Line("Correct", $"{correct} of {key.Length}"));
+    result.AppendLine(Line("Score", $"{scoreText}%"));
+    result.AppendLine(Line("Grade", grade));
+    result.AppendLine(bar);
+    Console.WriteLine(result.ToString());
+}
