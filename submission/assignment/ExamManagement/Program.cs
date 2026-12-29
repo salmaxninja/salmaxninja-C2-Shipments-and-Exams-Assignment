@@ -244,3 +244,24 @@ if (validSubmission)
     result.AppendLine(bar);
     Console.WriteLine(result.ToString());
 }
+
+// Task 17
+int certificateCounter = 0;
+if (validSubmission && score >= 60)
+{
+    certificateCounter++;
+    DateTime issued = TimeZoneInfo.ConvertTimeFromUtc(submissionUtc, germany);
+    string initials = $"{candidate[0]}{candidate[candidate.LastIndexOf(' ') + 1]}";
+    string number = $"CERT-{issued.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{initials}-{certificateCounter:D4}";
+    StringBuilder certificate = new StringBuilder();
+    certificate.AppendLine("Certificate {NUMBER}");
+    certificate.AppendLine("This certifies that {NAME} passed {EXAM}");
+    certificate.AppendLine("with grade {GRADE} on {DATE}. Valid until {EXPIRY}.");
+    certificate.Replace("{NUMBER}", number);
+    certificate.Replace("{NAME}", candidate);
+    certificate.Replace("{EXAM}", title);
+    certificate.Replace("{GRADE}", grade);
+    certificate.Replace("{DATE}", issued.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    certificate.Replace("{EXPIRY}", issued.AddYears(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    Console.WriteLine(certificate.ToString());
+}
