@@ -66,3 +66,50 @@ while (true)
     if (valid) break;
     Console.WriteLine("Invalid answer key. Use the letters A to D only.");
 }
+
+// Task 12
+string candidate;
+while (true)
+{
+    Console.Write("Candidate full name: ");
+    string input = (Console.ReadLine() ?? "").Trim().ToLower();
+    StringBuilder name = new StringBuilder();
+    bool valid = input.Length > 0;
+    foreach (char c in input)
+    {
+        if (c == ' ')
+        {
+            if (name.Length > 0 && name[name.Length - 1] != ' ') name.Append(' ');
+        }
+        else if (char.IsLetter(c))
+        {
+            bool first = name.Length == 0 || name[name.Length - 1] == ' ';
+            name.Append(first ? char.ToUpper(c) : c);
+        }
+        else valid = false;
+    }
+    candidate = name.ToString();
+    if (valid && candidate.Contains(' ')) break;
+    Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+}
+string location, zoneId;
+while (true)
+{
+    Console.Write("Location (1 Germany, 2 Egypt, 3 UAE, 4 New York): ");
+    string choice = (Console.ReadLine() ?? "").Trim();
+    (location, zoneId) = choice switch
+    {
+        "1" => ("Germany", "Europe/Berlin"),
+        "2" => ("Egypt", "Africa/Cairo"),
+        "3" => ("UAE", "Asia/Dubai"),
+        "4" => ("New York", "America/New_York"),
+        _ => ("", "")
+    };
+    if (location != "") break;
+    Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
+}
+TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+DateTimeOffset localStart = TimeZoneInfo.ConvertTime(new DateTimeOffset(startUtc, TimeSpan.Zero), zone);
+DateTimeOffset localEnd = TimeZoneInfo.ConvertTime(new DateTimeOffset(endUtc, TimeSpan.Zero), zone);
+Console.WriteLine($"Local exam start: {localStart.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}");
+Console.WriteLine($"Local exam end  : {localEnd.ToString("yyyy-MM-dd HH:mm zzz", CultureInfo.InvariantCulture)}");
