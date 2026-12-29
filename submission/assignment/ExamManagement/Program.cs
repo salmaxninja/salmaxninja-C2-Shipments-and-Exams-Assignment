@@ -50,3 +50,19 @@ Console.WriteLine($"{"Germany",-12} : {start.ToString(format)} to {end.ToString(
 Console.WriteLine($"{"UTC",-12} : {startUtc.ToString(format)} to {endUtc.ToString(format)}");
 Console.WriteLine($"{"Login opens",-12} : {loginOpens.ToString(format)} UTC");
 Console.WriteLine($"{"Login closes",-12} : {loginCloses.ToString(format)} UTC");
+
+// Task 11
+string key;
+while (true)
+{
+    Console.Write("Answer key: ");
+    key = (Console.ReadLine() ?? "").Replace(" ", "").Trim().ToUpper();
+    bool valid = key.Length > 0;
+    foreach (char c in key)
+    {
+        if (c < 'A' || c > 'D')
+            valid = false;
+    }
+    if (valid) break;
+    Console.WriteLine("Invalid answer key. Use the letters A to D only.");
+}
